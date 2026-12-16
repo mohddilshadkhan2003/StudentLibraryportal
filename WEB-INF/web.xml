@@ -53,6 +53,24 @@
     </servlet-mapping>
 
     <servlet>
+        <servlet-name>LoansServlet</servlet-name>
+        <servlet-class>com.library.LoansServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>LoansServlet</servlet-name>
+        <url-pattern>/api/loans</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>ReturnServlet</servlet-name>
+        <servlet-class>com.library.ReturnServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>ReturnServlet</servlet-name>
+        <url-pattern>/api/return</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
         <servlet-name>LogoutServlet</servlet-name>
         <servlet-class>com.library.LogoutServlet</servlet-class>
     </servlet>

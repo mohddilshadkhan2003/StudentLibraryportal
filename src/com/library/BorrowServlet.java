@@ -34,7 +34,14 @@ public class BorrowServlet extends HttpServlet {
             return;
         }
 
-        int bookId = Integer.parseInt(bookIdParam);
+        int bookId;
+        try {
+            bookId = Integer.parseInt(bookIdParam);
+        } catch (NumberFormatException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            out.write("{\"success\":false,\"message\":\"Book ID must be a number.\"}");
+            return;
+        }
         int userId = (Integer) session.getAttribute("userId");
 
         try (Connection conn = DBUtil.getConnection()) {

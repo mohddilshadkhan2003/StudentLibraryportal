@@ -20,10 +20,13 @@ public class SessionServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
         if (session == null || session.getAttribute("userId") == null) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            out.write("{\"loggedIn\":false}\");
+            out.write("{\"loggedIn\":false}");
             return;
         }
 
-        out.write("{\"loggedIn\":true,\"user\":{\"fullName\":\"" + session.getAttribute("fullName") + "\",\"rollNumber\":\"" + session.getAttribute("rollNumber") + "\",\"email\":\"" + session.getAttribute("email") + "\"}}\n");
+        out.write("{\"loggedIn\":true,\"user\":{\"fullName\":\"" +
+                JsonUtil.escape((String) session.getAttribute("fullName")) + "\",\"rollNumber\":\"" +
+                JsonUtil.escape((String) session.getAttribute("rollNumber")) + "\",\"email\":\"" +
+                JsonUtil.escape((String) session.getAttribute("email")) + "\"}}");
     }
 }

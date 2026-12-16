@@ -45,26 +45,17 @@ public class BooksServlet extends HttpServlet {
                     first = false;
 
                     out.write("{\"id\":" + rs.getInt("id") +
-                            ",\"title\":\"" + escapeJson(rs.getString("title")) + "\"" +
-                            ",\"author\":\"" + escapeJson(rs.getString("author")) + "\"" +
-                            ",\"category\":\"" + escapeJson(rs.getString("category")) + "\"" +
+                            ",\"title\":\"" + JsonUtil.escape(rs.getString("title")) + "\"" +
+                            ",\"author\":\"" + JsonUtil.escape(rs.getString("author")) + "\"" +
+                            ",\"category\":\"" + JsonUtil.escape(rs.getString("category")) + "\"" +
                             ",\"availableCopies\":" + rs.getInt("available_copies") + "}");
                 }
-
                 out.write("]");
             }
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            out.write("[]");
+            out.write("{\"success\":false,\"message\":\"Unable to load the catalog right now.\"}");
             e.printStackTrace();
         }
-    }
-
-    private String escapeJson(String value) {
-        if (value == null) return "";
-        return value.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r");
     }
 }

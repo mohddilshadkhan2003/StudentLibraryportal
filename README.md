@@ -62,6 +62,10 @@ sequenceDiagram
     S->>DB: Update stock + borrow record
     DB-->>S: Success response
     S-->>P: Book borrowed successfully
+    U->>P: Return an active loan
+    P->>S: POST /api/return
+    S->>DB: Close loan + restore stock in one transaction
+    DB-->>S: Loan returned
 ```
 
 ---
@@ -107,10 +111,19 @@ StudentLibraryPortal/
 - Secure student sign-up and login
 - Password hashing with salt (recommended practice)
 - Book search and filtering by category/title
-- Borrow flow with stock update
-- Session-based access control
+- Database-backed borrowing with transactional stock updates
+- Active loan list with due dates, overdue indicators, and book returns
+- Session-based access control for catalog, loan, and account actions
 - Clean dashboard with modern UI styling
 - MySQL-backed persistence
+
+### Student loan API
+
+- `GET /api/session` returns the signed-in student's profile.
+- `GET /api/books` returns the searchable catalog.
+- `GET /api/loans` returns only that student's active loans and due dates.
+- `POST /api/borrow` accepts `bookId`; `POST /api/return` accepts `loanId`.
+- Borrowing and returning update inventory and loan records transactionally.
 
 ---
 
@@ -145,13 +158,10 @@ It is a good academic or learning project because it demonstrates:
 To make it more dynamic and professional, the following upgrades are recommended:
 
 1. Add a proper service layer for authentication and borrowing operations
-2. Add toast notifications and validation messages for UX
-3. Display a user profile and borrowed books section
-4. Support book return functionality and overdue fines
-5. Add admin role and librarian dashboard
-6. Add input validation, CSRF protection, and stronger security headers
-7. Improve responsive UI and modern dashboard design
-8. Add REST-style controller endpoints with clean JSON responses
+2. Add overdue fines and configurable loan policies
+3. Add admin role and librarian dashboard
+4. Add CSRF protection and stronger security headers
+5. Add pagination and audit logging for larger catalogs
 
 ---
 
@@ -232,13 +242,15 @@ or import it from MySQL Workbench.
 
 ### 5. Configure database credentials
 
-Open your database utility class (for example `DBUtil.java`) and update:
+`DBUtil` reads its connection settings from environment variables. Set these for the Tomcat process:
 
-```java
-private static final String DB_URL = "jdbc:mysql://localhost:3306/library_portal";
-private static final String DB_USER = "root";
-private static final String DB_PASSWORD = "your_mysql_password";
+```bash
+LIB_DB_URL=jdbc:mysql://localhost:3306/library_portal?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+LIB_DB_USER=your_mysql_user
+LIB_DB_PASSWORD=your_mysql_password
 ```
+
+The current defaults are intended only for local development; configure credentials explicitly for your environment.
 
 ---
 
@@ -302,6 +314,8 @@ Visit:
 http://localhost:8080/StudentLibraryPortal/login.html
 ```
 
+Run the app through Tomcat so that the `/api/*` servlet endpoints and database-backed session are available. Opening the HTML files directly from disk does not provide authentication or catalog functionality.
+
 ---
 
 ## Project Workflow
@@ -326,7 +340,6 @@ flowchart TD
 Here are the improvements I would suggest to make this project more production-ready:
 
 - Add a real admin dashboard for librarians
-- Add book return and overdue tracking
 - Add profile management and user history
 - Use responsive design for mobile/tablet screens
 - Add validation and accessibility improvements
@@ -358,13 +371,5 @@ This project is intended for educational and personal use. You can modify and ex
 
 ## Final Note
 
-This portal already has a strong core idea: a digital library service for students. With a better UI, stronger security, and a more scalable architecture, it can become a polished university library management system.
-
-If you want, I can also help you with any of the following next:
-
-- convert this project to a full professional Java MVC version
-- write the complete `DBUtil.java` and SQL schema
-- improve the UI with a modern dashboard design
-- add admin and borrow return functionality
-- create a Spring Boot version of the same project
+The portal now uses the servlet-backed session and database for sign-in, catalog browsing, borrowing, and returns. The dashboard also surfaces each student's active loans and upcoming or overdue due dates. Further production work should focus on librarian workflows, security hardening, and larger catalog support.
 
