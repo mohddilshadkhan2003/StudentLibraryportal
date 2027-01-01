@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let books = [];
   let loans = [];
   let selectedCategory = '';
+  let csrfToken = '';
 
   const showToast = (message, type = 'success') => {
     const toast = document.createElement('div');
@@ -23,7 +24,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   const request = async (path, options) => {
-    const response = await fetch(path, options);
+    const requestOptions = { ...options };
+    if (requestOptions.method === 'POST' && csrfToken) {
+      requestOptions.headers = { ...requestOptions.headers, 'X-CSRF-Token': csrfToken };
+    }
+    const response = await fetch(path, requestOptions);
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || 'The request could not be completed.');
     return data;
@@ -109,15 +114,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const addCategory = (category, label, count) => {
       const item = document.createElement('li');
-      item.className = `cat-item${selectedCategory === category ? ' active' : ''}`;
-      item.dataset.category = category;
+      item.className = 'cat-item';
+      const categoryButton = document.createElement('button');
+      categoryButton.type = 'button';
+      categoryButton.className = `cat-button${selectedCategory === category ? ' active' : ''}`;
+      categoryButton.setAttribute('aria-pressed', String(selectedCategory === category));
       const itemLabel = document.createElement('span');
       itemLabel.textContent = label;
       const badge = document.createElement('span');
       badge.className = 'count';
       badge.textContent = count;
-      item.append(itemLabel, badge);
-      item.addEventListener('click', () => selectCategory(category));
+      categoryButton.append(itemLabel, badge);
+      categoryButton.addEventListener('click', () => selectCategory(category));
+      item.appendChild(categoryButton);
       categoryList.appendChild(item);
 
       const chip = document.createElement('button');
@@ -249,6 +258,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   try {
     const session = await request('api/session');
+    csrfToken = session.csrfToken;
     const user = session.user;
     const firstName = user.fullName.split(' ')[0] || 'Student';
     const initials = user.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();

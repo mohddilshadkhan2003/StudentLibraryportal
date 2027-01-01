@@ -63,8 +63,8 @@ document.addEventListener('DOMContentLoaded', () => {
         showMessage(signupMsg, 'Full name must be at least 2 characters long.', 'error');
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         showMessage(signupMsg, 'Please enter a valid email address.', 'error');
-      } else if (password.length < 6) {
-        showMessage(signupMsg, 'Password must be at least 6 characters long.', 'error');
+      } else if (password.length < 8) {
+        showMessage(signupMsg, 'Password must be at least 8 characters long.', 'error');
       } else {
         submitForm(signupForm, 'signup', signupMsg);
       }

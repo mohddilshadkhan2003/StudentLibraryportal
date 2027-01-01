@@ -1,4 +1,6 @@
-CREATE DATABASE IF NOT EXISTS library_portal;
+CREATE DATABASE IF NOT EXISTS library_portal
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_0900_ai_ci;
 USE library_portal;
 
 CREATE TABLE IF NOT EXISTS users (
@@ -17,7 +19,9 @@ CREATE TABLE IF NOT EXISTS books (
     category VARCHAR(100) NOT NULL,
     available_copies INT NOT NULL DEFAULT 0,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_books_title_author (title, author),
+    CONSTRAINT chk_books_available_copies CHECK (available_copies >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS borrow_records (
@@ -25,13 +29,15 @@ CREATE TABLE IF NOT EXISTS borrow_records (
     user_id INT NOT NULL,
     book_id INT NOT NULL,
     borrowed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    due_date TIMESTAMP NULL,
-    returned_on TIMESTAMP NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (book_id) REFERENCES books(id)
+    due_date DATE NOT NULL,
+    returned_on DATE NULL,
+    CONSTRAINT fk_borrow_records_user FOREIGN KEY (user_id) REFERENCES users(id),
+    CONSTRAINT fk_borrow_records_book FOREIGN KEY (book_id) REFERENCES books(id),
+    INDEX idx_borrow_records_active_user (user_id, returned_on),
+    INDEX idx_borrow_records_book (book_id)
 );
 
-INSERT INTO books (title, author, category, available_copies) VALUES
+INSERT IGNORE INTO books (title, author, category, available_copies) VALUES
 ('Clean Code', 'Robert C. Martin', 'Programming', 3),
 ('The Pragmatic Programmer', 'Andrew Hunt', 'Software', 2),
 ('Data Structures in Java', 'R. S. Salaria', 'Computer Science', 5),
@@ -39,5 +45,4 @@ INSERT INTO books (title, author, category, available_copies) VALUES
 ('Database System Concepts', 'Korth', 'Database', 4),
 ('Discrete Mathematics', 'Rosen', 'Mathematics', 2),
 ('Artificial Intelligence', 'Russell & Norvig', 'AI', 3),
-('Engineering Mathematics', 'Erwin Kreyszig', 'Mathematics', 0)
-ON DUPLICATE KEY UPDATE title = VALUES(title);
+('Engineering Mathematics', 'Erwin Kreyszig', 'Mathematics', 0);

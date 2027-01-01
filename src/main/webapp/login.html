@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Log In · Student Library Portal</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -22,7 +23,7 @@
     <aside class="auth-side">
         <div>
             <span class="side-kicker">Member sign in</span>
-            <h1 class="fade-up">Every book you need, one card away.</h1>
+            <h1 class="fade-up">Your campus library, organized in one place.</h1>
             <p class="lead fade-up" style="animation-delay:0.08s">Sign in with your roll number to search the catalog, check out titles, and keep track of what's due back.</p>
 
             <ul class="feature-list fade-up" style="animation-delay:0.14s">
@@ -41,12 +42,11 @@
             </ul>
 
             <div class="catalog-stat fade-up" style="animation-delay:0.2s">
-                <div><span class="num">6</span><span class="label">Titles catalogued</span></div>
+                <div><span class="num">8</span><span class="label">Sample titles</span></div>
                 <div><span class="num">14</span><span class="label">Day loan period</span></div>
-                <div><span class="num">24/7</span><span class="label">Portal access</span></div>
+                <div>                <span class="num">One</span><span class="label">Shared catalog</span></div>
             </div>
         </div>
-        <p class="quote">"A library is the delivery room for the birth of ideas."</p>
     </aside>
 
     <main class="auth-main">
@@ -56,19 +56,19 @@
             <h2>Log in</h2>
             <p class="sub">Enter your roll number and password to continue.</p>
 
-            <div id="loginMsg" class="msg"></div>
+            <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
 
-            <form id="loginForm">
+            <form id="loginForm" autocomplete="on">
                 <div class="field">
                     <label for="rollNumber">Roll number</label>
                     <div class="field-input-wrap">
-                        <input type="text" id="rollNumber" name="rollNumber" placeholder="e.g. CS21B045" required>
+                        <input type="text" id="rollNumber" name="rollNumber" placeholder="e.g. CS21B045" autocomplete="username" required>
                     </div>
                 </div>
                 <div class="field">
                     <label for="password">Password</label>
                     <div class="field-input-wrap">
-                        <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" maxlength="128" required>
                         <button type="button" class="toggle-pw" data-target="password">Show</button>
                     </div>
                 </div>

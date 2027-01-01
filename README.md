@@ -1,375 +1,119 @@
 # Student Library Portal
 
-A professional student library management web app that allows students to sign up, log in, browse available books, and borrow titles through a secure portal. The project is designed around a classic MVC-style web architecture using Java Servlets and MySQL, with a clean front-end built using HTML, CSS, and JavaScript.
+**A small, full-stack library app for students.** Create an account, find a book, borrow it, and keep track of when it is due. It is also a learning project: the same everyday actions show how a web page, Java server, and database work together.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-Servlets-ED8B00?style=for-the-badge&logo=java" alt="Java Servlets" />
-  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql" alt="MySQL" />
-  <img src="https://img.shields.io/badge/Tomcat-9%2F10-F8DC75?style=for-the-badge&logo=apache" alt="Tomcat" />
-  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JS-1572B6?style=for-the-badge" alt="Frontend" />
-</p>
+The interface is branded **Stacks & Shelves**. The project is built with HTML, CSS, and JavaScript in the browser, Java Servlets on the server, and MySQL for saved accounts, books, and loans.
 
-## Overview
+## What you can do
 
-This portal is built for a college or university library environment where students can:
+- Sign up and log in with a student roll number.
+- Browse and search a sample catalog by title, author, or category.
+- Borrow an available book for 14 days and return it from your active-loans list.
+- See current availability, loan due dates, and overdue reminders.
+- Run the complete app locally with Docker Compose, or package it as a Tomcat web app.
 
-- Create an account
-- Login securely
-- Search the library catalog
-- View book categories and availability
-- Borrow books from the catalog
-- Manage a session-based user experience
+The first account is created through the sign-up page. There is no demo password or pre-created student account.
 
-This is a good foundation for a real-world library system and can be expanded into a production-ready portal with admin dashboards, book returns, fines, and role-based access.
-
----
-
-## System Architecture
+## How it works
 
 ```mermaid
 flowchart LR
-    A[Student Browser] --> B[login.html / signup.html / dashboard.html]
-    B --> C[Java Servlet Controllers]
-    C --> D[Business Logic / Session Validation]
-    D --> E[JDBC DAO Layer]
-    E --> F[(MySQL Database)]
-    F --> G[Books / Users / Borrow Records]
-    G --> D
-    D --> C
-    C --> B
+    Browser["Student's browser<br/>HTML, CSS, JavaScript"] -->|HTTP requests| Servlets["Java Servlets<br/>API and sessions"]
+    Servlets --> Service["Library service<br/>validation and loan rules"]
+    Service --> DAO["Library DAO<br/>JDBC queries and transactions"]
+    DAO --> Database[("MySQL<br/>students, books, loans")]
+    Database --> DAO --> Service --> Servlets -->|JSON responses| Browser
 ```
 
-### Core flow
+In everyday terms: the browser shows the catalog and forms; the Java server checks each request and applies the borrowing rules; MySQL remembers the information even after a browser closes. A borrow or return updates both the book count and loan record together, so the two stay in sync.
 
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant P as Portal UI
-    participant S as Servlet
-    participant DB as MySQL
+## Run it with Docker
 
-    U->>P: Enter roll number and password
-    P->>S: POST /api/login
-    S->>DB: Validate credentials
-    DB-->>S: User record / status
-    S-->>P: Session created or error
-    P->>S: Load catalog /api/books
-    S->>DB: Fetch available books
-    DB-->>S: Book list
-    S-->>P: Render dashboard
-    U->>P: Click borrow
-    P->>S: POST /api/borrow
-    S->>DB: Update stock + borrow record
-    DB-->>S: Success response
-    S-->>P: Book borrowed successfully
-    U->>P: Return an active loan
-    P->>S: POST /api/return
-    S->>DB: Close loan + restore stock in one transaction
-    DB-->>S: Loan returned
-```
-
----
-
-## Project Structure
-
-```text
-StudentLibraryPortal/
-├── login.html
-├── signup.html
-├── dashboard.html
-├── css/
-│   └── style.css
-├── js/
-│   ├── auth.js
-│   └── dashboard.js
-├── src/
-│   └── com/
-│       └── library/
-│           ├── DBUtil.java
-│           ├── PasswordUtil.java
-│           ├── SignupServlet.java
-│           ├── LoginServlet.java
-│           ├── SessionServlet.java
-│           ├── BooksServlet.java
-│           ├── BorrowServlet.java
-│           ├── LogoutServlet.java
-│           └── ...
-├── WEB-INF/
-│   ├── web.xml
-│   ├── classes/
-│   └── lib/
-├── database/
-│   └── schema.sql
-├── README.md
-└── .gitignore
-```
-
----
-
-## Features
-
-- Secure student sign-up and login
-- Password hashing with salt (recommended practice)
-- Book search and filtering by category/title
-- Database-backed borrowing with transactional stock updates
-- Active loan list with due dates, overdue indicators, and book returns
-- Session-based access control for catalog, loan, and account actions
-- Clean dashboard with modern UI styling
-- MySQL-backed persistence
-
-### Student loan API
-
-- `GET /api/session` returns the signed-in student's profile.
-- `GET /api/books` returns the searchable catalog.
-- `GET /api/loans` returns only that student's active loans and due dates.
-- `POST /api/borrow` accepts `bookId`; `POST /api/return` accepts `loanId`.
-- Borrowing and returning update inventory and loan records transactionally.
-
----
-
-## Tech Stack
-
-- Frontend: HTML, CSS, JavaScript
-- Backend: Java Servlets
-- Database: MySQL
-- Server: Apache Tomcat
-- JDBC: MySQL Connector/J
-- Build/Run: JDK + Tomcat + MySQL
-
----
-
-## What I Observed in This Repository
-
-This project is already structured as a web application with:
-
-- static HTML pages for login/signup/dashboard
-- Java Servlet-based backend expected design
-- database table logic for users, books, and borrow events
-- MVC-style separation of concerns
-
-It is a good academic or learning project because it demonstrates:
-
-- user authentication
-- database connectivity with JDBC
-- HTTP session usage
-- book borrowing logic
-- deployment on Tomcat
-
-To make it more dynamic and professional, the following upgrades are recommended:
-
-1. Add a proper service layer for authentication and borrowing operations
-2. Add overdue fines and configurable loan policies
-3. Add admin role and librarian dashboard
-4. Add CSRF protection and stronger security headers
-5. Add pagination and audit logging for larger catalogs
-
----
-
-## Prerequisites
-
-To run this project successfully on your system, install the following:
-
-### Required software
-
-- JDK 17 or newer
-- Apache Tomcat 9 or 10
-- MySQL 8.0+
-- MySQL Connector/J JAR file
-- A Java IDE (IntelliJ IDEA, Eclipse, or VS Code with Java support)
-- Git (optional but recommended)
-
-### Recommended tools
-
-- Postman or Thunder Client for API testing
-- MySQL Workbench for DB management
-- VS Code for editing HTML/CSS/JS
-
----
-
-## Installation and Setup
-
-### 1. Install Java
-
-Download and install JDK 17+ from Oracle or Adoptium.
-
-Check version:
+You need JDK 17+, Maven 3.9+, and [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine with the Compose plugin. Build the Java web archive, then start the services from the project folder:
 
 ```bash
-java -version
-javac -version
+mvn clean package
+docker compose up --build
 ```
 
-### 2. Install Apache Tomcat
+Wait for the `app` service to start, then open <http://localhost:8080/> and create an account. Compose starts MySQL, loads the sample books on the first database startup, and runs the packaged Java web app on Tomcat.
 
-Download Tomcat 9 or 10 and unzip it to a folder such as:
-
-- Windows: `C:\apache-tomcat-10`
-- Linux/macOS: `/usr/local/tomcat`
-
-Then set `CATALINA_HOME`:
-
-#### Linux/macOS
+To stop the app, press `Ctrl+C` and run:
 
 ```bash
-export CATALINA_HOME=/path/to/tomcat
+docker compose down
 ```
 
-#### Windows CMD
+The database is kept in a named Docker volume when the containers stop. **For local demonstration only**, Compose includes default database credentials. Before sharing this setup or deploying it anywhere, copy `.env.example` to `.env`, replace every sample value with a strong private value, and keep `.env` out of Git.
 
-```cmd
-set CATALINA_HOME=C:\apache-tomcat-10
-```
+## Run it without Docker
 
-### 3. Install MySQL
-
-Install MySQL Community Server 8.0+ and create a database user with access rights.
-
-Example:
-
-```sql
-CREATE DATABASE library_portal;
-```
-
-### 4. Import the schema
-
-Run the SQL file in your MySQL environment:
+Install JDK 17+, Maven 3.9+, Apache Tomcat 10.1, and MySQL 8.4. Create a MySQL database and user, then load the starter tables and catalog:
 
 ```bash
 mysql -u root -p < database/schema.sql
 ```
 
-or import it from MySQL Workbench.
+Set these environment variables for the Tomcat process (use the credentials for the MySQL user you created):
 
-### 5. Configure database credentials
-
-`DBUtil` reads its connection settings from environment variables. Set these for the Tomcat process:
-
-```bash
+```text
 LIB_DB_URL=jdbc:mysql://localhost:3306/library_portal?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-LIB_DB_USER=your_mysql_user
-LIB_DB_PASSWORD=your_mysql_password
+LIB_DB_USER=your_database_user
+LIB_DB_PASSWORD=your_database_password
 ```
 
-The current defaults are intended only for local development; configure credentials explicitly for your environment.
-
----
-
-## Build and Run the Project
-
-### 1. Create required folders
-
-Inside your project root:
+Build the deployable application:
 
 ```bash
-mkdir -p WEB-INF/classes WEB-INF/lib
+mvn clean package
 ```
 
-### 2. Add MySQL JDBC driver
+Copy `target/ROOT.war` into Tomcat's `webapps` folder and start Tomcat. Once the app has started, open <http://localhost:8080/>. The database server must be running and reachable by Tomcat.
 
-Download the MySQL Connector/J JAR and place it in:
+## Project map
 
 ```text
-WEB-INF/lib/
+.
+├── src/main/java/com/library/   Java API, business rules, JDBC, and security helpers
+├── src/main/webapp/              Login, sign-up, dashboard, styles, and browser scripts
+├── database/schema.sql           MySQL tables, constraints, indexes, and sample books
+├── .github/workflows/build.yml   Build check for pushes and pull requests
+├── Dockerfile                    Runs the packaged web app on Tomcat
+├── compose.yaml                  Starts the app and MySQL together
+└── pom.xml                       Maven build and dependency definitions
 ```
 
-### 3. Compile Java sources
+## Main actions and API
 
-```bash
-javac -cp "WEB-INF/lib/*:$CATALINA_HOME/lib/servlet-api.jar" -d WEB-INF/classes src/com/library/*.java
-```
+| Action | What happens |
+| --- | --- |
+| Sign up | Stores the student's name, roll number, email, and a salted password hash. |
+| Sign in | Checks the password, then starts a 30-minute server-side session. |
+| Browse | Reads active books and the signed-in student's current loans. |
+| Borrow | Allows up to five active books per student; records a 14-day due date and reduces available stock in one database transaction. |
+| Return | Closes that student's active loan and restores one available copy in a transaction. |
+| Sign out | Ends the server-side session. |
 
-For Windows:
+The browser uses these endpoints: `POST /api/signup`, `POST /api/login`, `GET /api/session`, `GET /api/books`, `GET /api/loans`, `POST /api/borrow`, `POST /api/return`, and `POST /api/logout`. Requests and responses use regular form fields and JSON. Borrowing, returning, and signing out require a session-specific request token to reduce cross-site request forgery risk.
 
-```cmd
-javac -cp "WEB-INF/lib/*;%CATALINA_HOME%\lib\servlet-api.jar" -d WEB-INF/classes src\com\library\*.java
-```
+## Project terms in plain English
 
-### 4. Deploy to Tomcat
+- **API — Application Programming Interface:** the set of URLs the browser uses to ask the Java server to do something.
+- **CSS — Cascading Style Sheets:** the rules that control the site's colors, spacing, layout, and appearance.
+- **HTML — HyperText Markup Language:** the structure and content of each page.
+- **HTTP — HyperText Transfer Protocol:** the request-and-response conversation between a browser and a web server.
+- **JDBC — Java Database Connectivity:** the standard Java way to connect to a relational database and run SQL.
+- **JSON — JavaScript Object Notation:** a simple text format used to send data, such as a list of books, between the browser and server.
+- **MVC — Model–View–Controller:** an approach that separates what the user sees (the view), the request handlers (controllers), and data/business operations (model/service). This project uses Servlets as controllers, browser pages as views, and service/DAO classes for rules and data access.
+- **SQL — Structured Query Language:** the commands used to create tables and read or change database records.
+- **WAR — Web Application Archive:** the packaged Java web app that Tomcat can install and run.
+- **CSRF — Cross-Site Request Forgery:** a trick that can try to make a signed-in browser submit an action the user did not intend; this project checks a session-specific token on actions that change data.
+- **PBKDF2 — Password-Based Key Derivation Function 2:** a deliberately slow hashing method used here to make stored password hashes harder to guess. The original password is not saved.
 
-Copy your project folder into Tomcat's `webapps` directory:
+## Security and project boundaries
 
-```bash
-cp -r StudentLibraryPortal $CATALINA_HOME/webapps/
-```
+This is a portfolio/demo application, not a finished production library service. It uses parameterized SQL, salted PBKDF2 password hashes, session-based authentication, per-student loan checks, and transactions for stock changes. It does not include librarian/admin screens, password reset, account email verification, production TLS/reverse-proxy configuration, or operational monitoring. Configure secrets and HTTPS before putting a deployment on a public network.
 
-### 5. Start Tomcat
+## Build check
 
-#### Linux/macOS
-
-```bash
-$CATALINA_HOME/bin/startup.sh
-```
-
-#### Windows
-
-```cmd
-%CATALINA_HOME%\bin\startup.bat
-```
-
-### 6. Open the app
-
-Visit:
-
-```text
-http://localhost:8080/StudentLibraryPortal/login.html
-```
-
-Run the app through Tomcat so that the `/api/*` servlet endpoints and database-backed session are available. Opening the HTML files directly from disk does not provide authentication or catalog functionality.
-
----
-
-## Project Workflow
-
-```mermaid
-flowchart TD
-    A[Open app] --> B[Login or Sign Up]
-    B --> C{Valid user?}
-    C -- No --> D[Show error message]
-    C -- Yes --> E[Create session]
-    E --> F[Dashboard loads]
-    F --> G[Search catalog / browse books]
-    G --> H[Borrow a book]
-    H --> I[Update stock and borrow record]
-    I --> J[Show success message]
-```
-
----
-
-## Recommended Professional Enhancements
-
-Here are the improvements I would suggest to make this project more production-ready:
-
-- Add a real admin dashboard for librarians
-- Add profile management and user history
-- Use responsive design for mobile/tablet screens
-- Add validation and accessibility improvements
-- Add secure password hashing using bcrypt or PBKDF2
-- Add role-based access for students vs librarians
-- Introduce pagination and filters for large catalogs
-- Add logging and error tracking
-- Add deployment support with Docker and environment variables
-
----
-
-## Current Status
-
-This repository is a strong learning project and demonstrates a complete library portal flow using Java Servlets and JDBC. It can be used as a college assignment, mini-project, or starting point for a professional library system.
-
-If you want, the next step could be to transform it into a more modern stack such as:
-
-- Spring Boot + Thymeleaf + MySQL
-- Java EE + JSP + MVC + REST API
-- Node.js + Express + MongoDB
-
----
-
-## License
-
-This project is intended for educational and personal use. You can modify and extend it for your own learning and portfolio purposes.
-
----
-
-## Final Note
-
-The portal now uses the servlet-backed session and database for sign-in, catalog browsing, borrowing, and returns. The dashboard also surfaces each student's active loans and upcoming or overdue due dates. Further production work should focus on librarian workflows, security hardening, and larger catalog support.
-
+The GitHub Actions workflow runs `mvn verify` with Java 17 on pushes to `main` and on pull requests.

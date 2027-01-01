@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard · Student Library Portal</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -63,7 +64,7 @@
             <div class="sidebar-block">
                 <div class="sb-title">Browse by category</div>
                 <ul class="cat-list" id="categoryList">
-                    <li class="cat-item active" data-cat="">All titles <span class="count" id="countAll">–</span></li>
+                    <li class="cat-item"><button class="cat-button active" type="button" aria-pressed="true">All titles <span class="count" id="countAll">–</span></button></li>
                 </ul>
             </div>
 
@@ -105,7 +106,7 @@
 
             <div class="search-row">
                 <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.4"/><path d="M11 11L14.5 14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-                <input type="text" id="searchInput" placeholder="Search by title, author, or category…">
+                <input type="search" id="searchInput" aria-label="Search the catalog" placeholder="Search by title, author, or category…">
             </div>
 
             <div class="chip-row" id="chipRow"></div>

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sign Up · Student Library Portal</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -28,7 +29,7 @@
             <ul class="feature-list fade-up" style="animation-delay:0.14s">
                 <li>
                     <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="#D9BE7C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    Free for every enrolled student
+                    Create a student library account
                 </li>
                 <li>
                     <span class="tick"><svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="#D9BE7C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -46,7 +47,6 @@
                 <div><span class="num">03</span><span class="label">Borrow</span></div>
             </div>
         </div>
-        <p class="quote">"Books are a uniquely portable magic."</p>
     </aside>
 
     <main class="auth-main">
@@ -56,33 +56,33 @@
             <h2>Create account</h2>
             <p class="sub">Register with your student details to get a library card.</p>
 
-            <div id="signupMsg" class="msg"></div>
+            <div id="signupMsg" class="msg" role="status" aria-live="polite"></div>
 
-            <form id="signupForm">
+            <form id="signupForm" autocomplete="on">
                 <div class="field">
                     <label for="fullName">Full name</label>
                     <div class="field-input-wrap">
-                        <input type="text" id="fullName" name="fullName" placeholder="Jordan Alvarez" required>
+                        <input type="text" id="fullName" name="fullName" placeholder="Jordan Alvarez" autocomplete="name" required>
                     </div>
                 </div>
                 <div class="field-row">
                     <div class="field">
                         <label for="rollNumber">Roll number</label>
                         <div class="field-input-wrap">
-                            <input type="text" id="rollNumber" name="rollNumber" placeholder="CS21B045" required>
+                            <input type="text" id="rollNumber" name="rollNumber" placeholder="CS21B045" autocomplete="username" required>
                         </div>
                     </div>
                     <div class="field">
                         <label for="email">Email</label>
                         <div class="field-input-wrap">
-                            <input type="email" id="email" name="email" placeholder="you@college.edu" required>
+                            <input type="email" id="email" name="email" placeholder="you@college.edu" autocomplete="email" required>
                         </div>
                     </div>
                 </div>
                 <div class="field">
                     <label for="password">Password</label>
                     <div class="field-input-wrap">
-                        <input type="password" id="password" name="password" placeholder="At least 6 characters" required minlength="6">
+                        <input type="password" id="password" name="password" placeholder="At least 8 characters" required minlength="8" maxlength="128" autocomplete="new-password">
                         <button type="button" class="toggle-pw" data-target="password">Show</button>
                     </div>
                 </div>
